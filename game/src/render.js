@@ -340,6 +340,17 @@ FC.createRenderer = function (canvas) {
       round(24, 82, 148 * mm[1] / 10, 6, 3); ctx.fill();
     }
 
+    // Live commentary: the last few moments, stamped with the match minute.
+    var feed = FC.commentaryLines ? FC.commentaryLines(state) : [];
+    if (feed.length > 0) {
+      ctx.fillStyle = 'rgba(3,14,20,0.72)';
+      round(14, 106, 300, 20 + feed.length * 16, 8); ctx.fill();
+      label('COMMENTARY', 24, 121, 9, '#9fd7d5', 'left', '700');
+      for (var fi = 0; fi < feed.length; fi++) {
+        label(feed[fi], 24, 139 + fi * 16, 11, '#e6f7f5', 'left', '600');
+      }
+    }
+
     label('HARBOR CUP', 18, 24, 15, '#dff9ff', 'left', '800');
     label('OFFLINE • 6 A SIDE', 18, 42, 10, '#8fb6c2', 'left', '700');
 
@@ -357,6 +368,8 @@ FC.createRenderer = function (canvas) {
       18, 697, 12, 'rgba(220,242,246,0.74)', 'left', '700');
     label('SHOTS ' + state.shots[0] + '-' + state.shots[1] + '   PASSES ' + state.passes[0] + '-' + state.passes[1],
       cfg.W - 18, 697, 12, 'rgba(220,242,246,0.74)', 'right', '700');
+    label('TACTICS ' + (FC.tacticsName ? FC.tacticsName(state, 0) : 'BALANCED') + '  •  PRESS T TO CHANGE',
+      cfg.W - 18, 673, 12, 'rgba(220,242,246,0.74)', 'right', '700');
 
     var active = FC.playerById(state, state.activeId);
     if (active) {
@@ -394,6 +407,13 @@ FC.createRenderer = function (canvas) {
       var title = w === -1 ? 'DRAW' : cfg.teams[w].name + ' WIN';
       centerPanel('FULL TIME', title + '   ' + state.score[0] + ' — ' + state.score[1], w === -1 ? '#ffffff' : cfg.teams[w].primary);
       label('PRESS R OR ENTER FOR A NEW MATCH', f.cx, 480, 17, '#d9f6f6', 'center', '700');
+      var moments = FC.highlightLines ? FC.highlightLines(state) : [];
+      if (moments.length > 0) {
+        label('KEY MOMENTS', f.cx, 512, 13, '#9fd7d5', 'center', '700');
+        for (var mi = 0; mi < moments.length; mi++) {
+          label(moments[mi], f.cx, 534 + mi * 20, 14, '#e6f7f5', 'center', '600');
+        }
+      }
     } else if (state.paused) {
       centerPanel('PAUSED', 'PRESS P OR ENTER TO RESUME', '#ffffff');
     }
@@ -409,7 +429,7 @@ FC.createRenderer = function (canvas) {
         'SHOOT ........... J — aim away from the keeper, ball rises',
         'PRESS / TACKLE .. K — win the ball back with well-timed pressure',
         'SWITCH .......... Q or E — choose the nearest outfield player',
-        'PAUSE / HELP .... P / H     RESTART .... R'
+        'PAUSE / HELP .... P / H     RESTART .... R     TACTICS .... T'
       ];
       for (var i = 0; i < lines.length; i++) label(lines[i], 300, 285 + i * 30, 16, '#d7f4f2', 'left', '700');
       label('Press H to close', f.cx, 500, 14, '#8fcac8', 'center', '700');

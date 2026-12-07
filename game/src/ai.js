@@ -67,7 +67,8 @@ function supportSpot(state, p, owner) {
       }
     }
   }
-  var ahead = p.role === 'FWD' ? 124 : (p.role === 'MID' ? 34 : -52);
+  var push = FC.tacticsShift ? FC.tacticsShift(state, p.team) : 0;
+  var ahead = (p.role === 'FWD' ? 124 : (p.role === 'MID' ? 34 : -52)) + push;
   var wide = (p.number % 2 === 0 ? -1 : 1) * (p.role === 'DEF' ? 62 : 36);
   return {
     x: FC.clamp(bx + dir * ahead, f.left + 30, f.right - 30),
@@ -152,7 +153,8 @@ FC.updateAI = function (state, dt, manual, sprinting) {
       var pressing = pressFor[p.team];
       var isFirst = p.id === pressing[0].id;
       var inOwnThird = dir > 0 ? ball.x < cfg.field.cx : ball.x > cfg.field.cx;
-      var isSecond = p.id === pressing[1].id && inOwnThird;
+      var aggressive = FC.tacticsMode ? FC.tacticsMode(state, p.team) === 1 : false;
+      var isSecond = p.id === pressing[1].id && (inOwnThird || aggressive);
       if (isFirst || isSecond) {
         target = { x: ball.x + ball.vx * 0.13, y: ball.y + ball.vy * 0.13 };
         sprint = p.stamina > 0.22;

@@ -2,7 +2,7 @@
 // one-shot action bits consumed once by the game loop.
 var FC = window.FC || (window.FC = {});
 
-FC.ACTIONS = { PASS: 1, SHOOT: 2, PRESS: 4, SWITCH: 8, PAUSE: 16, CONFIRM: 32, RESTART: 64, HELP: 128 };
+FC.ACTIONS = { PASS: 1, SHOOT: 2, PRESS: 4, SWITCH: 8, PAUSE: 16, CONFIRM: 32, RESTART: 64, HELP: 128, TACTICS: 256 };
 FC.ACTION_PASS = FC.ACTIONS.PASS;
 FC.ACTION_SHOOT = FC.ACTIONS.SHOOT;
 FC.ACTION_PRESS = FC.ACTIONS.PRESS;
@@ -11,6 +11,7 @@ FC.ACTION_PAUSE = FC.ACTIONS.PAUSE;
 FC.ACTION_CONFIRM = FC.ACTIONS.CONFIRM;
 FC.ACTION_RESTART = FC.ACTIONS.RESTART;
 FC.ACTION_HELP = FC.ACTIONS.HELP;
+FC.ACTION_TACTICS = FC.ACTIONS.TACTICS;
 
 // code -> action bit for the keys that fire once per press.
 var KEY_ACTIONS = {
@@ -23,7 +24,8 @@ var KEY_ACTIONS = {
   Escape: FC.ACTIONS.PAUSE,
   Enter: FC.ACTIONS.CONFIRM,
   KeyR: FC.ACTIONS.RESTART,
-  KeyH: FC.ACTIONS.HELP
+  KeyH: FC.ACTIONS.HELP,
+  KeyT: FC.ACTIONS.TACTICS
 };
 
 // Every key the game owns (so the page never scrolls while playing).

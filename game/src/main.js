@@ -28,6 +28,10 @@ var FC = window.FC || (window.FC = {});
       state.help = !state.help;
       announce(state.help ? 'Help shown.' : 'Help hidden.');
     }
+    if (actions & FC.ACTION_TACTICS) {
+      var mode = FC.cycleTactics ? FC.cycleTactics(state) : null;
+      if (mode) announce('Tactics: ' + mode + '.');
+    }
     if (actions & FC.ACTION_PAUSE) {
       if (state.phase !== 'fulltime') {
         state.paused = !state.paused;
@@ -39,7 +43,7 @@ var FC = window.FC || (window.FC = {});
       if (state.phase === 'fulltime') restart();
       else if (state.paused) { state.paused = false; announce('Playing.'); }
     }
-    return actions & ~(FC.ACTION_HELP | FC.ACTION_PAUSE | FC.ACTION_RESTART | FC.ACTION_CONFIRM);
+    return actions & ~(FC.ACTION_HELP | FC.ACTION_PAUSE | FC.ACTION_RESTART | FC.ACTION_CONFIRM | FC.ACTION_TACTICS);
   }
 
   function handleEvents(events) {
@@ -111,7 +115,11 @@ var FC = window.FC || (window.FC = {});
         activeId: state.activeId, passes: state.passes.slice(), shots: state.shots.slice(),
         tackles: state.tackles.slice(), comment: state.comment,
         crowdHype: Math.round(state.crowdHype * 100) / 100,
-        momentum: state.momentum.slice()
+        momentum: state.momentum.slice(),
+        feed: state.feed ? state.feed.length : 0,
+        feedLast: state.feed && state.feed.length ? state.feed[state.feed.length - 1].text : '',
+        tactics: state.tactics ? state.tactics.slice() : [0, 0],
+        moments: state.moments ? state.moments.length : 0
       };
     }
   };

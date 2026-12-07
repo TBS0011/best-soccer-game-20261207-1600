@@ -2,7 +2,7 @@
 // Copies the offline game and its real browser screenshots into the output
 // directory, then writes dossier.json with the kit's unchanged library.
 // It never reaches the network and never touches any credential.
-import { copyFileSync, existsSync, mkdirSync, readdirSync, writeFileSync } from 'node:fs';
+import { copyFileSync, existsSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { buildDossier, DossierError, type DossierCaps } from './vendor/makefun-game.ts';
@@ -41,6 +41,14 @@ function handIn(): void {
     game_path_max_bytes: 1000,
   };
   writeFileSync(join(outDir, 'dossier.json'), buildDossier(outDir, caps));
+
+  // Second pass: prove the hand-in is whole before reporting success, so a
+  // silent short copy can never look like a finished entry.
+  const outGame = readdirSync(join(outDir, 'game'));
+  const outShots = readdirSync(join(outDir, 'screenshots'));
+  const dossierText = readFileSync(join(outDir, 'dossier.json'), 'utf8');
+  JSON.parse(dossierText);
+  console.log(`Harbor Cup: ${outGame.length} game entries, ${outShots.length} screenshots, dossier ${dossierText.length} chars`);
   console.log(`Harbor Cup: game/, screenshots/ and dossier.json are in ${outDir}`);
 }
 

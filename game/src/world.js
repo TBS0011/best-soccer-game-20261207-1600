@@ -70,6 +70,9 @@ FC.createWorld = function (seed) {
     commentTimer: 0,
     crowdHype: 0.28,
     momentum: [0, 0],
+    feed: [],
+    tactics: [0, 0],
+    moments: [],
     grace: 0,
     shake: 0,
     flash: 0,
@@ -112,6 +115,7 @@ FC.resetKickoff = function (state, team) {
   state.comment = 'KICK OFF';
   state.commentTimer = 1.1;
   state.crowdHype = Math.max(state.crowdHype, 0.35);
+  if (FC.commentaryEvent) FC.commentaryEvent(state, 'kickoff', { team: team });
 };
 
 function setComment(state, text, time) {
@@ -168,6 +172,7 @@ FC.passBall = function (state, player, target) {
   player.cooldown = 0.38;
   player.facing = dx / len;
   state.passes[player.team]++;
+  if (FC.commentaryEvent) FC.commentaryEvent(state, 'pass', { team: player.team, count: state.passes[player.team] });
   state.events |= FC.EVENT_KICK;
   setComment(state, cfg.teams[player.team].short + ' PASS', 0.85);
   return true;
@@ -205,6 +210,8 @@ FC.shootBall = function (state, player, aimY) {
   player.facing = dx / len;
   state.shots[player.team]++;
   if (FC.momentumEvent) FC.momentumEvent(state, 'shot', player.team);
+  if (FC.commentaryEvent) FC.commentaryEvent(state, 'shot', { team: player.team, player: player });
+  if (FC.highlightEvent) FC.highlightEvent(state, 'shot', { team: player.team, player: player });
   state.events |= FC.EVENT_KICK;
   setComment(state, cfg.teams[player.team].short + ' SHOOT!', 0.9);
   return true;
@@ -229,6 +236,8 @@ FC.playerPress = function (state, player) {
         player.facing = owner.x < player.x ? -1 : 1;
         state.events |= FC.EVENT_TACKLE;
         setComment(state, 'BIG PRESS!', 1.0);
+        if (FC.commentaryEvent) FC.commentaryEvent(state, 'press', { team: player.team });
+        if (FC.highlightEvent) FC.highlightEvent(state, 'press', { team: player.team });
         state.crowdHype = Math.max(state.crowdHype, 0.55);
         return true;
       }
@@ -249,6 +258,8 @@ FC.scoreGoal = function (state, team, scorer) {
   state.phaseTimer = cfg.goalDelay;
   state.crowdHype = 1;
   if (FC.momentumEvent) FC.momentumEvent(state, 'goal', team);
+  if (FC.commentaryEvent) FC.commentaryEvent(state, 'goal', { team: team, scorer: scorer });
+  if (FC.highlightEvent) FC.highlightEvent(state, 'goal', { team: team, scorer: scorer });
   state.shake = 18;
   state.flash = 1;
   var dir = cfg.teams[team].attack;
@@ -279,6 +290,7 @@ function finishMatch(state) {
   state.timeLeft = 0;
   state.winner = state.score[0] > state.score[1] ? 0 : (state.score[0] < state.score[1] ? 1 : -1);
   state.crowdHype = Math.max(state.crowdHype, 0.8);
+  if (FC.commentaryEvent) FC.commentaryEvent(state, 'fulltime', {});
   setComment(state, 'FULL TIME', 10);
   state.events |= FC.EVENT_WHISTLE;
 }
@@ -469,6 +481,7 @@ FC.stepWorld = function (state, dt, input) {
 
   state.timeLeft -= dt;
   if (FC.momentumTick) FC.momentumTick(state, dt);
+  if (FC.tacticsTick) FC.tacticsTick(state, dt);
   state.grace = Math.max(0, state.grace - dt);
   if (state.timeLeft <= 0) { finishMatch(state); return state.events; }
 
