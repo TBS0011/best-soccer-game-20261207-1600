@@ -1,0 +1,6 @@
+[
+  { "name": "1-goal.jpg", "source": "Chrome via Playwright, goal celebration rendered after live play; scoreboard and clock visible" },
+  { "name": "2-play.jpg", "source": "Chrome via Playwright, live play with keyboard input; scoreboard and clock visible" },
+  { "name": "3-kickoff.jpg", "source": "Chrome via Playwright, kick-off / early play with the full pitch and both goals" },
+  { "name": "4-fulltime.jpg", "source": "Chrome via Playwright, full-time overlay rendered after the clock expired" }
+]
