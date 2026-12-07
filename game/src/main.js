@@ -119,7 +119,9 @@ var FC = window.FC || (window.FC = {});
         feed: state.feed ? state.feed.length : 0,
         feedLast: state.feed && state.feed.length ? state.feed[state.feed.length - 1].text : '',
         tactics: state.tactics ? state.tactics.slice() : [0, 0],
-        moments: state.moments ? state.moments.length : 0
+        moments: state.moments ? state.moments.length : 0,
+        wind: FC.windReadout ? FC.windReadout(state) : '',
+        windStrength: state.windStrength ? Math.round(state.windStrength * 10) / 10 : 0
       };
     }
   };

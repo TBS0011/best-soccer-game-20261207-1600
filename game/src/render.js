@@ -370,6 +370,9 @@ FC.createRenderer = function (canvas) {
       cfg.W - 18, 697, 12, 'rgba(220,242,246,0.74)', 'right', '700');
     label('TACTICS ' + (FC.tacticsName ? FC.tacticsName(state, 0) : 'BALANCED') + '  •  PRESS T TO CHANGE',
       cfg.W - 18, 673, 12, 'rgba(220,242,246,0.74)', 'right', '700');
+    if (FC.windReadout) {
+      label(FC.windReadout(state), cfg.W - 18, 649, 12, 'rgba(220,242,246,0.74)', 'right', '700');
+    }
 
     var active = FC.playerById(state, state.activeId);
     if (active) {
